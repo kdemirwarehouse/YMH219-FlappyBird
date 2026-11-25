@@ -4,6 +4,12 @@ Windows Forms ile geliştirilmiş, Flappy Bird benzeri bir masaüstü oyunu.
 YMH219 dersi kapsamında; zamanlayıcı (Timer), klavye olayları, çarpışma kontrolü
 ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyla hazırlanmıştır.
 
+| | |
+|---|---|
+| **Öğrenci** | Abdulkadir Demir |
+| **Öğrenci numarası** | 240541007 |
+| **Ders** | Nesne Tabanlı Programlama (YMH 219) |
+
 ## Ekran Görüntüleri
 
 | Oyun sırasında | Game Over |
@@ -83,3 +89,12 @@ dotnet run --project FlappyBird
 ```
 
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+## Bilinen Sınırlamalar / Geliştirme Notları
+
+- Oyun döngüsü `System.Windows.Forms.Timer` (~16 ms) ile çalışır; bu zamanlayıcı yüksek hassasiyetli değildir,
+  yoğun sistem yükünde kare hızı hafifçe dalgalanabilir.
+- Çarpışma kontrolü dikdörtgen (AABB) tabanlıdır; kuşun köşelerinde birkaç piksellik tolerans olabilir.
+- Ses efekti yoktur; grafikler GDI+ ile çizilen basit şekillerden oluşur (harici görsel dosya kullanılmaz).
+- Pencere boyutu sabittir; yeniden boyutlandırma / tam ekran desteği yoktur.
+- Olası geliştirmeler: ses efektleri, zorluk seçimi (kolay/orta/zor), sprite animasyonları.
