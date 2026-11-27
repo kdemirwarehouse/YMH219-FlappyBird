@@ -69,6 +69,8 @@ FlappyBird/
     ├── Pipe.cs           Boru çifti: hareket, yeniden konumlanma, çarpışma
     ├── GameState.cs      Oyun durumları (enum)
     └── HighScoreStore.cs En yüksek skoru dosyaya yazma / okuma
+tests/
+└── FlappyBird.Tests/     Konsol tabanlı birim testleri
 ```
 
 - **Form ile oyun mantığı ayrıdır.** `GameForm` yalnızca olayları alır ve çizer; kuralların hepsi `GameManager` içindedir.
@@ -90,6 +92,13 @@ FlappyBird/
 cd YMH219-FlappyBird
 dotnet run --project FlappyBird
 ```
+
+### Testler
+```bash
+dotnet run --project tests/FlappyBird.Tests
+```
+Harici test çatısı gerektirmeyen konsol test çalıştırıcısı; fizik, durum geçişleri, elips çarpışma,
+boru yerleşimi ve skor dosyası için 10 test içerir.
 
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 

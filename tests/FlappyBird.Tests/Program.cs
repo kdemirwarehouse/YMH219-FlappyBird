@@ -1,0 +1,138 @@
+using FlappyBird.Game;
+
+// Harici test çatısı gerektirmeyen basit konsol test çalıştırıcısı.
+// Çalıştırma: dotnet run --project tests/FlappyBird.Tests
+
+int basarili = 0, basarisiz = 0;
+string geciciKlasor = Path.Combine(Path.GetTempPath(), "FlappyBirdTests-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(geciciKlasor);
+
+void Test(string ad, Action govde)
+{
+    try
+    {
+        govde();
+        basarili++;
+        Console.WriteLine($"  [OK]   {ad}");
+    }
+    catch (Exception ex)
+    {
+        basarisiz++;
+        Console.WriteLine($"  [HATA] {ad}: {ex.Message}");
+    }
+}
+
+void Dogrula(bool kosul, string mesaj)
+{
+    if (!kosul) throw new Exception(mesaj);
+}
+
+GameManager YeniOyun(int tohum = 1) =>
+    new GameManager(480, 620, new HighScoreStore(Path.Combine(geciciKlasor, Guid.NewGuid() + ".txt")), new Random(tohum));
+
+Console.WriteLine("FlappyBird testleri");
+
+Test("Oyun Hazır durumunda başlar, ilk zıplama oyunu başlatır", () =>
+{
+    var oyun = YeniOyun();
+    Dogrula(oyun.State == GameState.Ready, "Başlangıç durumu Ready olmalı");
+    oyun.Flap();
+    Dogrula(oyun.State == GameState.Playing, "Zıplama sonrası Playing olmalı");
+    Dogrula(oyun.Bird.Velocity < 0, "Kuş yukarı hız almalı");
+});
+
+Test("Yer çekimi kuşu aşağı çeker, düşüş hızı sınırlıdır", () =>
+{
+    var kus = new Bird(100, 100);
+    for (int i = 0; i < 200; i++) kus.Update();
+    Dogrula(kus.Y > 100, "Kuş aşağı inmeli");
+    Dogrula(kus.Velocity <= 12f, "Düşüş hızı 12'yi geçmemeli");
+});
+
+Test("Kuş tavanın dışına çıkamaz", () =>
+{
+    var kus = new Bird(100, 5);
+    for (int i = 0; i < 5; i++) { kus.Flap(); kus.Update(); }
+    Dogrula(kus.Y >= 0, "Y negatif olmamalı");
+});
+
+Test("Duraklatma ve devam", () =>
+{
+    var oyun = YeniOyun();
+    oyun.TogglePause();
+    Dogrula(oyun.State == GameState.Ready, "Ready durumunda duraklatma etkisiz olmalı");
+    oyun.StartNewGame();
+    oyun.TogglePause();
+    Dogrula(oyun.State == GameState.Paused, "Paused olmalı");
+    float y = oyun.Bird.Y;
+    oyun.Update();
+    Dogrula(oyun.Bird.Y == y, "Duraklatılmışken kuş hareket etmemeli");
+    oyun.TogglePause();
+    Dogrula(oyun.State == GameState.Playing, "Tekrar Playing olmalı");
+});
+
+Test("Zemine düşen kuş oyunu bitirir", () =>
+{
+    var oyun = YeniOyun();
+    oyun.StartNewGame();
+    for (int i = 0; i < 600 && oyun.State == GameState.Playing; i++) oyun.Update();
+    Dogrula(oyun.State == GameState.GameOver, "Oyun GameOver olmalı");
+});
+
+Test("Elips çarpışma: köşeye yakın ama gövdeye değmeyen dikdörtgen çarpışma sayılmaz", () =>
+{
+    var kus = new Bird(0, 0);           // 38x28 kutu, elips merkezi (19,14)
+    var koseKutusu = new RectangleF(34, 0, 4, 3);   // sağ üst köşe, elipsin dışında
+    Dogrula(kus.Bounds.IntersectsWith(Rectangle.Ceiling(koseKutusu)), "Dikdörtgen testi çakışma bulmalı");
+    Dogrula(!kus.Intersects(koseKutusu), "Elips testi köşeyi çarpışma saymamalı");
+    Dogrula(kus.Intersects(new RectangleF(15, 10, 8, 8)), "Merkezdeki dikdörtgen çarpışmalı");
+    Dogrula(kus.Intersects(new RectangleF(36, 12, 10, 4)), "Sağ kenara değen dikdörtgen çarpışmalı");
+});
+
+Test("Borunun geniş ağız kısmı da çarpışma sayılır", () =>
+{
+    var boru = new Pipe(200, 620, new Random(3));
+    var kus = new Bird(0, 0);
+    // Kuşu üst borunun ağzının sol çıkıntısına (gövdenin 4 px solu) yerleştir
+    kus.SetPosition(200 - 4 - kus.Width + 2, boru.GapTop - 10 - kus.Height / 2f);
+    Dogrula(boru.CollidesWith(kus, 620), "Ağız çıkıntısına çarpma algılanmalı");
+    kus.SetPosition(200 + 10, boru.GapTop + Pipe.GapHeight / 2f - kus.Height / 2f);
+    Dogrula(!boru.CollidesWith(kus, 620), "Boşluğun ortasındaki kuş çarpmamalı");
+});
+
+Test("Ardışık boru boşlukları arasındaki dikey fark sınırlıdır", () =>
+{
+    var rnd = new Random(42);
+    var boru = new Pipe(0, 620, rnd);
+    for (int i = 0; i < 500; i++)
+    {
+        int onceki = boru.GapTop;
+        boru.Reposition(0, 620, rnd, onceki);
+        Dogrula(Math.Abs(boru.GapTop - onceki) <= 170, "Fark 170 pikseli aşmamalı");
+        Dogrula(boru.GapTop >= 60 && boru.GapTop + Pipe.GapHeight <= 620 - 60, "Boşluk kenar payı içinde kalmalı");
+    }
+});
+
+Test("En yüksek skor dosyaya yazılır ve okunur, bozuk dosya 0 döner", () =>
+{
+    string yol = Path.Combine(geciciKlasor, "skor.txt");
+    var depo = new HighScoreStore(yol);
+    Dogrula(depo.Load() == 0, "Dosya yokken 0 olmalı");
+    Dogrula(depo.Save(17), "Kayıt başarılı olmalı");
+    Dogrula(new HighScoreStore(yol).Load() == 17, "17 okunmalı");
+    File.WriteAllText(yol, "abc");
+    Dogrula(depo.Load() == 0, "Bozuk dosyada 0 olmalı");
+});
+
+Test("Geçersiz oyun alanı boyutu reddedilir", () =>
+{
+    bool hata = false;
+    try { _ = new GameManager(0, 100); } catch (ArgumentException) { hata = true; }
+    Dogrula(hata, "ArgumentException beklenirdi");
+});
+
+try { Directory.Delete(geciciKlasor, true); } catch (IOException) { }
+
+Console.WriteLine();
+Console.WriteLine($"Sonuç: {basarili} başarılı, {basarisiz} başarısız");
+return basarisiz == 0 ? 0 : 1;

@@ -8,12 +8,14 @@ namespace FlappyBird.Game
     {
         private readonly string filePath;
 
-        public HighScoreStore()
+        public HighScoreStore() : this(null) { }
+
+        /// <param name="filePath">Özel dosya yolu (testler için). null ise varsayılan konum kullanılır.</param>
+        public HighScoreStore(string? filePath)
         {
-            string folder = Path.Combine(
+            this.filePath = filePath ?? Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "YMH219-FlappyBird");
-            filePath = Path.Combine(folder, "highscore.txt");
+                "YMH219-FlappyBird", "highscore.txt");
         }
 
         /// <summary>Kayıtlı en yüksek skoru döndürür; dosya yoksa veya bozuksa 0.</summary>

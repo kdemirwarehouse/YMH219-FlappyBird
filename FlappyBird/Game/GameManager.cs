@@ -16,8 +16,8 @@ namespace FlappyBird.Game
         private const int PipeCount = 3;
         private const int PipeSpacing = 250;    // Borular arası yatay mesafe
 
-        private readonly Random random = new Random();
-        private readonly HighScoreStore highScoreStore = new HighScoreStore();
+        private readonly Random random;
+        private readonly HighScoreStore highScoreStore;
         private readonly List<Pipe> pipes = new List<Pipe>();
 
         public int Width { get; }
@@ -37,7 +37,13 @@ namespace FlappyBird.Game
         public event EventHandler? StatusChanged;
 
         public GameManager(int width, int playAreaHeight)
+            : this(width, playAreaHeight, new HighScoreStore(), new Random()) { }
+
+        /// <summary>Bağımlılıkları dışarıdan alan kurucu (testlerde sabit tohumlu Random ve geçici dosya için).</summary>
+        public GameManager(int width, int playAreaHeight, HighScoreStore highScoreStore, Random random)
         {
+            this.highScoreStore = highScoreStore;
+            this.random = random;
             if (width <= 0 || playAreaHeight <= Pipe.GapHeight)
                 throw new ArgumentException("Oyun alanı boyutları geçersiz.");
 
