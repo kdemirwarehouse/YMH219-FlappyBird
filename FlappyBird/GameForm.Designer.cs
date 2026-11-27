@@ -41,7 +41,7 @@ namespace FlappyBird
             //
             // gameTimer
             //
-            gameTimer.Interval = 16;
+            gameTimer.Interval = 10;
             gameTimer.Tick += GameTimer_Tick;
             //
             // infoPanel

@@ -49,7 +49,8 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 - C# 12
 - .NET 8 (`net8.0-windows`)
 - Windows Forms
-- `System.Windows.Forms.Timer` (oyun döngüsü, ~60 FPS)
+- `System.Windows.Forms.Timer` + `Stopwatch` ile **sabit adımlı oyun döngüsü** (fixed timestep, saniyede 60 mantık adımı;
+  Timer gecikse bile oyun hızı değişmez)
 - GDI+ (`Graphics`) ile çizim, çift tamponlama (double buffering)
 
 ## Sınıf Yapısı
@@ -70,7 +71,7 @@ FlappyBird/
 
 - **Form ile oyun mantığı ayrıdır.** `GameForm` yalnızca olayları alır ve çizer; kuralların hepsi `GameManager` içindedir.
 - `GameManager`, skor ya da durum değiştiğinde `StatusChanged` olayını tetikler; form bu olayla etiketleri günceller.
-- Oyun döngüsü: `Timer.Tick` → `GameManager.Update()` → `Panel.Invalidate()` → `Paint` olayında çizim.
+- Oyun döngüsü: `Timer.Tick` → geçen gerçek süre kadar sabit 1/60 sn'lik `GameManager.Update()` adımı → `Panel.Invalidate()` → `Paint` olayında çizim.
 
 ## Çalıştırma Adımları
 
@@ -92,8 +93,6 @@ dotnet run --project FlappyBird
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- Oyun döngüsü `System.Windows.Forms.Timer` (~16 ms) ile çalışır; bu zamanlayıcı yüksek hassasiyetli değildir,
-  yoğun sistem yükünde kare hızı hafifçe dalgalanabilir.
 - Çarpışma kontrolü dikdörtgen (AABB) tabanlıdır; kuşun köşelerinde birkaç piksellik tolerans olabilir.
 - Ses efekti yoktur; grafikler GDI+ ile çizilen basit şekillerden oluşur (harici görsel dosya kullanılmaz).
 - Pencere boyutu sabittir; yeniden boyutlandırma / tam ekran desteği yoktur.

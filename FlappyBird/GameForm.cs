@@ -12,8 +12,16 @@ namespace FlappyBird
     {
         private const int GroundHeight = 60;
 
+        // Sabit adımlı döngü: oyun mantığı her zaman saniyede 60 adım ilerler.
+        // Timer geç tetiklense bile geçen gerçek süre kadar adım çalıştırılır.
+        private const double StepSeconds = 1.0 / 60.0;
+        private const int MaxStepsPerTick = 5;   // Uzun donmalarda "ışınlanmayı" sınırlar
+
         private GameManager game = null!;
         private float groundOffset;   // Zeminin kayma animasyonu için
+        private readonly System.Diagnostics.Stopwatch clock = new();
+        private double lastTime;
+        private double accumulator;
 
         private readonly Font titleFont = new Font("Segoe UI", 28F, FontStyle.Bold);
         private readonly Font infoFont = new Font("Segoe UI", 12F, FontStyle.Bold);
@@ -38,6 +46,7 @@ namespace FlappyBird
 
                 UpdateStatusLabels();
                 UpdateRestartButton();
+                clock.Start();
                 gameTimer.Start();
             }
             catch (ArgumentException ex)
@@ -48,13 +57,30 @@ namespace FlappyBird
             }
         }
 
-        /// <summary>Oyun döngüsü: her tikte oyunu günceller ve yeniden çizer.</summary>
+        /// <summary>
+        /// Oyun döngüsü. Timer'ın ne kadar düzenli tetiklendiğinden bağımsız olarak,
+        /// geçen gerçek süreye göre sabit 1/60 sn'lik adımlar çalıştırılır
+        /// (fixed timestep + accumulator). Böylece kare hızı dalgalansa da oyun hızı değişmez.
+        /// </summary>
         private void GameTimer_Tick(object? sender, EventArgs e)
         {
-            game.Update();
+            double now = clock.Elapsed.TotalSeconds;
+            accumulator += now - lastTime;
+            lastTime = now;
 
-            if (game.State == GameState.Playing || game.State == GameState.Ready)
-                groundOffset = (groundOffset + game.Speed) % 40;
+            int steps = 0;
+            while (accumulator >= StepSeconds && steps < MaxStepsPerTick)
+            {
+                game.Update();
+                if (game.State == GameState.Playing || game.State == GameState.Ready)
+                    groundOffset = (groundOffset + game.Speed) % 40;
+
+                accumulator -= StepSeconds;
+                steps++;
+            }
+
+            if (steps == MaxStepsPerTick)
+                accumulator = 0;   // Çok geride kaldıysak biriken süreyi at
 
             gamePanel.Invalidate();   // Paint olayını tetikler
         }
