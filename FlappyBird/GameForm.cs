@@ -142,6 +142,14 @@ namespace FlappyBird
                     game.SetDifficulty(Difficulty.Hard);
                     break;
 
+                case Keys.D:
+                    game.AutoPilot = !game.AutoPilot;
+                    if (game.AutoPilot && game.State == GameState.Ready)
+                        game.Flap();
+                    else if (game.AutoPilot && game.State == GameState.GameOver)
+                        game.StartNewGame();
+                    break;
+
                 case Keys.F11:
                     ToggleFullScreen();
                     break;
@@ -189,6 +197,7 @@ namespace FlappyBird
             lblHighScore.Text = $"En Yüksek: {game.HighScore}";
             lblLevel.Text = $"{game.Difficulty.Name} • Sv {game.Level}";
             lblSpeed.Text = $"Hız: {game.Speed:0.0}" + (sounds.Muted ? " (sessiz)" : "");
+            Text = game.AutoPilot ? "Flappy Bird - YMH219  [DEMO]" : "Flappy Bird - YMH219";
         }
 
         private void UpdateRestartButton()
@@ -283,11 +292,14 @@ namespace FlappyBird
                     DrawCenteredText(g, "Başlamak için BOŞLUK / ↑", infoFont, Color.White, 180);
                     DrawCenteredText(g, "Duraklat: P   •   Yeniden: Enter", infoFont, Color.White, 210);
                     DrawCenteredText(g, "Ses: M   •   Tam ekran: F11", infoFont, Color.White, 240);
+                    DrawCenteredText(g, "Demo (otomatik pilot): D", infoFont, Color.White, 270);
                     DrawDifficultyChooser(g, 380);
                     break;
 
                 case GameState.Playing:
                     DrawCenteredText(g, game.Score.ToString(), bigScoreFont, Color.White, 40);
+                    if (game.AutoPilot)
+                        DrawCenteredText(g, "DEMO • kapatmak için D", infoFont, Color.Gold, 100);
                     break;
 
                 case GameState.Paused:
@@ -334,6 +346,8 @@ namespace FlappyBird
 
             if (game.IsNewHighScore)
                 DrawCenteredText(g, "Yeni rekor!", infoFont, Color.LightGreen, 325);
+            else if (game.AutoPilotUsed)
+                DrawCenteredText(g, "Demo oyunu rekora sayılmaz", infoFont, Color.LightGray, 325);
 
             DrawCenteredText(g, "Enter / R ile de yeniden başlayabilirsin", infoFont,
                              Color.White, 470);

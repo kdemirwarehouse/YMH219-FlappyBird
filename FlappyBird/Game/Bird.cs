@@ -9,9 +9,9 @@ namespace FlappyBird.Game
     public class Bird
     {
         // Fizik sabitleri
-        private const float Gravity = 0.55f;       // Her karede hıza eklenen yer çekimi
-        private const float FlapStrength = -8.5f;  // Zıplama anında verilen yukarı hız
-        private const float MaxFallSpeed = 12f;    // Düşüş hızının üst sınırı
+        public const float Gravity = 0.55f;       // Her karede hıza eklenen yer çekimi
+        public const float FlapStrength = -8.5f;  // Zıplama anında verilen yukarı hız
+        public const float MaxFallSpeed = 12f;    // Düşüş hızının üst sınırı
 
         private readonly float startX;
         private readonly float startY;

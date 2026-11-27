@@ -181,6 +181,21 @@ Test("Rekorlar zorluk başına ayrı saklanır, eski tek sayılı dosya Orta say
     Dogrula(depo.Load(Difficulty.Normal) == 23 && depo.Load(Difficulty.Easy) == 40, "İki rekor birlikte korunmalı");
 });
 
+Test("Demo modu boruları geçer ve skoru rekor olarak kaydetmez", () =>
+{
+    string yol = Path.Combine(geciciKlasor, "demo.txt");
+    var oyun = new GameManager(480, 620, new HighScoreStore(yol), new Random(11));
+    oyun.AutoPilot = true;
+    oyun.Flap();
+    for (int i = 0; i < 60 * 60 && oyun.State == GameState.Playing; i++) oyun.Update();   // ~1 dakika
+    Dogrula(oyun.Score >= 10, $"Otomatik pilot en az 10 boru geçmeli (skor {oyun.Score})");
+    oyun.AutoPilot = false;
+    for (int i = 0; i < 2000 && oyun.State == GameState.Playing; i++) oyun.Update();
+    Dogrula(oyun.State == GameState.GameOver, "Pilot kapanınca oyun bitmeli");
+    Dogrula(oyun.HighScore == 0 && !oyun.IsNewHighScore, "Demo skoru rekor olmamalı");
+    Dogrula(!File.Exists(yol), "Rekor dosyası yazılmamalı");
+});
+
 try { Directory.Delete(geciciKlasor, true); } catch (IOException) { }
 
 Console.WriteLine();

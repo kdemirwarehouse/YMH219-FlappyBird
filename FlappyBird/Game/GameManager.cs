@@ -29,6 +29,24 @@ namespace FlappyBird.Game
         public int Level => Score / PointsPerLevel + 1;
         public bool IsNewHighScore { get; private set; }
 
+        /// <summary>
+        /// Demo modu: kuşu bilgisayar yönetir. Demo kullanılan oyunlarda skor rekor olarak kaydedilmez.
+        /// </summary>
+        public bool AutoPilot
+        {
+            get => autoPilot;
+            set
+            {
+                autoPilot = value;
+                if (value) AutoPilotUsed = true;
+                OnStatusChanged();
+            }
+        }
+        private bool autoPilot;
+
+        /// <summary>Bu oyunda demo modu en az bir kez açıldı mı?</summary>
+        public bool AutoPilotUsed { get; private set; }
+
         /// <summary>Skor, seviye veya durum değiştiğinde forma haber verir.</summary>
         public event EventHandler? StatusChanged;
 
@@ -63,6 +81,7 @@ namespace FlappyBird.Game
             Score = 0;
             Speed = Difficulty.BaseSpeed;
             IsNewHighScore = false;
+            AutoPilotUsed = autoPilot;
 
             pipes.Clear();
             for (int i = 0; i < PipeCount; i++)
@@ -140,6 +159,9 @@ namespace FlappyBird.Game
             if (State != GameState.Playing)
                 return;
 
+            if (AutoPilot && Game.AutoPilot.ShouldFlap(Bird, pipes, Speed, PlayAreaHeight))
+                Flap();
+
             Bird.Update();
 
             foreach (Pipe pipe in pipes)
@@ -199,7 +221,7 @@ namespace FlappyBird.Game
             State = GameState.GameOver;
             Crashed?.Invoke(this, EventArgs.Empty);
 
-            if (Score > HighScore)
+            if (Score > HighScore && !AutoPilotUsed)
             {
                 HighScore = Score;
                 IsNewHighScore = true;

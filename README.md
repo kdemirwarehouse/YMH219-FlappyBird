@@ -38,6 +38,9 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
   - **Zorluk seçimi** (Hazır / Game Over ekranında 1-2-3): Kolay (geniş boşluk, yavaş), Orta, Zor (dar boşluk, hızlı, sık boru)
   - Her 5 puanda seviye atlanır ve oyun hızlanır
   - Oyun duraklatılabilir (P / Esc)
+  - **Demo modu (D):** otomatik pilot her karede zıplama/zıplamama seçeneklerini ~0,6 sn ileriye simüle ederek
+    (derinlik öncelikli arama) çarpışmasız yolu seçer;
+    demo açılan oyunların skoru rekor olarak kaydedilmez
   - **Animasyonlar:** kanat çırpma (yükselirken hızlı, düşerken yavaş), Hazır ekranında süzülme ve
     üç katmanlı **paralaks arka plan** (bulutlar, şehir silüeti, tepeler farklı hızlarda kayar)
   - **Yeniden boyutlandırılabilir pencere ve tam ekran (F11):** oyun 480×680 mantıksal çözünürlükte hesaplanır,
@@ -52,6 +55,7 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 | P / Esc | Duraklat / Devam et |
 | Enter / R | Game Over sonrası yeniden başlat |
 | 1 / 2 / 3 | Zorluk: Kolay / Orta / Zor (Hazır veya Game Over ekranında) |
+| D | Demo modu (otomatik pilot) aç / kapat |
 | M | Sesi aç / kapat |
 | F11 | Tam ekran / pencere |
 
@@ -77,6 +81,7 @@ FlappyBird/
     ├── Bird.cs           Kuş: konum, hız, yer çekimi, zıplama
     ├── Pipe.cs           Boru çifti: hareket, yeniden konumlanma, çarpışma
     ├── Background.cs     Paralaks arka plan katmanları (bulut, şehir, tepe)
+    ├── AutoPilot.cs      Demo modu: ileriyi simüle eden arama tabanlı otomatik pilot
     ├── GameState.cs      Oyun durumları (enum)
     ├── Difficulty.cs     Zorluk seviyeleri: boşluk, hız, boru aralığı
     ├── SoundEffects.cs   Bellekte WAV üretimi ve ses efektleri (SoundPlayer)
@@ -110,7 +115,7 @@ dotnet run --project FlappyBird
 dotnet run --project tests/FlappyBird.Tests
 ```
 Harici test çatısı gerektirmeyen konsol test çalıştırıcısı; fizik, durum geçişleri, elips çarpışma,
-boru yerleşimi, skor dosyası ses üretimi ve zorluk seviyeleri için 14 test içerir.
+boru yerleşimi, skor dosyası ses üretimi, zorluk seviyeleri ve demo modu için 15 test içerir.
 
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
