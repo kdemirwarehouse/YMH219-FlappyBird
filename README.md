@@ -10,6 +10,11 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 | **Öğrenci numarası** | 240541007 |
 | **Ders** | Nesne Tabanlı Programlama (YMH 219) |
 
+### ▶ Tarayıcıda oyna: **https://kdemirwarehouse.github.io/YMH219-FlappyBird/**
+
+Windows Forms sürümünün aynı kurallarla çalışan JavaScript/Canvas portu (`web/index.html`) GitHub Actions ile
+GitHub Pages'e yayınlanır. Mobilde dokunarak oynanabilir; demo için: [`?demo=1`](https://kdemirwarehouse.github.io/YMH219-FlappyBird/?demo=1).
+
 ## Ekran Görüntüleri
 
 | Başlangıç — zorluk seçimi | Oyun sırasında (demo modu) | Game Over |
@@ -92,6 +97,10 @@ FlappyBird/
     └── HighScoreStore.cs En yüksek skoru dosyaya yazma / okuma
 tests/
 └── FlappyBird.Tests/     Konsol tabanlı birim testleri
+web/
+└── index.html            Tarayıcı sürümü (Canvas + Web Audio), GitHub Pages'e yayınlanır
+.github/workflows/
+└── pages.yml             web/ klasörünü GitHub Pages'e deploy eden iş akışı
 ```
 
 - **Form ile oyun mantığı ayrıdır.** `GameForm` yalnızca olayları alır ve çizer; kuralların hepsi `GameManager` içindedir.
@@ -124,4 +133,8 @@ boru yerleşimi, skor dosyası ses üretimi, zorluk seviyeleri ve demo modu içi
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
+
+- Masaüstü sürümünde `SoundPlayer` aynı anda tek ses çalar; peş peşe gelen efektte yeni ses öncekini keser
+  (web sürümünde Web Audio API kullanıldığı için sesler üst üste çalabilir).
+- Web sürümünde rekorlar tarayıcının `localStorage` alanında tutulur; masaüstü rekorlarıyla ortak değildir.
 
