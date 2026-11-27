@@ -185,6 +185,7 @@ Test("Demo modu boruları geçer ve skoru rekor olarak kaydetmez", () =>
 {
     string yol = Path.Combine(geciciKlasor, "demo.txt");
     var oyun = new GameManager(480, 620, new HighScoreStore(yol), new Random(11));
+    oyun.SetDifficulty(Difficulty.Easy);
     oyun.AutoPilot = true;
     oyun.Flap();
     for (int i = 0; i < 60 * 60 && oyun.State == GameState.Playing; i++) oyun.Update();   // ~1 dakika
