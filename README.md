@@ -12,9 +12,13 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 
 ## Ekran Görüntüleri
 
-| Oyun sırasında | Game Over |
-|---|---|
-| ![Oyun sırasında](docs/screenshots/oyun.png) | ![Game Over ekranı](docs/screenshots/gameover.png) |
+| Başlangıç — zorluk seçimi | Oyun sırasında (demo modu) | Game Over |
+|---|---|---|
+| ![Başlangıç ekranı](docs/screenshots/baslangic.png) | ![Oyun sırasında](docs/screenshots/oyun.png) | ![Game Over ekranı](docs/screenshots/gameover.png) |
+
+**Yeniden boyutlandırılmış pencere** — oyun alanı en-boy oranı korunarak ölçeklenir (Zor seviye, paralaks arka plan):
+
+![Geniş pencere](docs/screenshots/genis-pencere.png)
 
 ## Projenin Amacı
 
