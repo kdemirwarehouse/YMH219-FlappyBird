@@ -80,9 +80,9 @@ namespace FlappyBird
             lblLevel.AutoSize = true;
             lblLevel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblLevel.ForeColor = Color.LightGreen;
-            lblLevel.Location = new Point(260, 9);
+            lblLevel.Location = new Point(245, 9);
             lblLevel.Name = "lblLevel";
-            lblLevel.Text = "Seviye: 1";
+            lblLevel.Text = "Orta • Sv 1";
             //
             // lblSpeed
             //

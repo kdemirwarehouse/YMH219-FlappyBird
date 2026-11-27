@@ -7,12 +7,15 @@ namespace FlappyBird.Game
     public class Pipe
     {
         public const int PipeWidth = 70;
-        public const int GapHeight = 160;
+        public const int DefaultGapHeight = 160;
         private const int CapHeight = 22;   // Borunun ağız kısmının yüksekliği
         private const int MinMargin = 60;   // Boşluğun tavan/zemine en az uzaklığı
         private const int MaxGapShift = 170; // Ardışık iki boşluk arasındaki en fazla dikey fark
 
         public float X { get; private set; }
+
+        /// <summary>Üst ve alt boru arasındaki boşluğun yüksekliği (zorluğa göre değişir).</summary>
+        public int GapHeight { get; }
 
         /// <summary>Boşluğun üst kenarının Y koordinatı.</summary>
         public int GapTop { get; private set; }
@@ -20,8 +23,9 @@ namespace FlappyBird.Game
         /// <summary>Kuş bu borudan geçti mi? (Skoru bir kez artırmak için)</summary>
         public bool Passed { get; set; }
 
-        public Pipe(float x, int playAreaHeight, Random random)
+        public Pipe(float x, int playAreaHeight, Random random, int gapHeight = DefaultGapHeight)
         {
+            GapHeight = gapHeight;
             Reposition(x, playAreaHeight, random);
         }
 

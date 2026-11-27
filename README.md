@@ -34,7 +34,8 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 - **Yeniden Başlat** butonu (ayrıca Enter / R tuşu)
 - Üst bilgi çubuğunda skor, en yüksek skor, seviye ve hız
 - **İsteğe bağlı geliştirmeler:**
-  - En yüksek skor dosyada saklanır (`%LOCALAPPDATA%\YMH219-FlappyBird\highscore.txt`)
+  - En yüksek skor **her zorluk için ayrı** dosyada saklanır (`%LOCALAPPDATA%\YMH219-FlappyBird\highscore.txt`, `Zorluk=Skor` satırları)
+  - **Zorluk seçimi** (Hazır / Game Over ekranında 1-2-3): Kolay (geniş boşluk, yavaş), Orta, Zor (dar boşluk, hızlı, sık boru)
   - Her 5 puanda seviye atlanır ve oyun hızlanır
   - Oyun duraklatılabilir (P / Esc)
   - **Ses efektleri** (zıplama, puan, çarpma): harici dosya yoktur, tonlar açılışta bellekte WAV olarak üretilir; **M** ile sessiz mod
@@ -46,6 +47,7 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 | Boşluk / ↑ / W | Zıpla (Hazır ekranında oyunu başlatır) |
 | P / Esc | Duraklat / Devam et |
 | Enter / R | Game Over sonrası yeniden başlat |
+| 1 / 2 / 3 | Zorluk: Kolay / Orta / Zor (Hazır veya Game Over ekranında) |
 | M | Sesi aç / kapat |
 
 ## Kullanılan Teknolojiler
@@ -70,6 +72,7 @@ FlappyBird/
     ├── Bird.cs           Kuş: konum, hız, yer çekimi, zıplama
     ├── Pipe.cs           Boru çifti: hareket, yeniden konumlanma, çarpışma
     ├── GameState.cs      Oyun durumları (enum)
+    ├── Difficulty.cs     Zorluk seviyeleri: boşluk, hız, boru aralığı
     ├── SoundEffects.cs   Bellekte WAV üretimi ve ses efektleri (SoundPlayer)
     └── HighScoreStore.cs En yüksek skoru dosyaya yazma / okuma
 tests/
@@ -101,11 +104,11 @@ dotnet run --project FlappyBird
 dotnet run --project tests/FlappyBird.Tests
 ```
 Harici test çatısı gerektirmeyen konsol test çalıştırıcısı; fizik, durum geçişleri, elips çarpışma,
-boru yerleşimi, skor dosyası ve ses üretimi için 12 test içerir.
+boru yerleşimi, skor dosyası ses üretimi ve zorluk seviyeleri için 14 test içerir.
 
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - Pencere boyutu sabittir; yeniden boyutlandırma / tam ekran desteği yoktur.
-- Olası geliştirmeler: ses efektleri, zorluk seçimi (kolay/orta/zor), sprite animasyonları.
+- Olası geliştirmeler: sprite animasyonları.

@@ -96,7 +96,7 @@ Test("Borunun geniş ağız kısmı da çarpışma sayılır", () =>
     // Kuşu üst borunun ağzının sol çıkıntısına (gövdenin 4 px solu) yerleştir
     kus.SetPosition(200 - 4 - kus.Width + 2, boru.GapTop - 10 - kus.Height / 2f);
     Dogrula(boru.CollidesWith(kus, 620), "Ağız çıkıntısına çarpma algılanmalı");
-    kus.SetPosition(200 + 10, boru.GapTop + Pipe.GapHeight / 2f - kus.Height / 2f);
+    kus.SetPosition(200 + 10, boru.GapTop + boru.GapHeight / 2f - kus.Height / 2f);
     Dogrula(!boru.CollidesWith(kus, 620), "Boşluğun ortasındaki kuş çarpmamalı");
 });
 
@@ -109,7 +109,7 @@ Test("Ardışık boru boşlukları arasındaki dikey fark sınırlıdır", () =>
         int onceki = boru.GapTop;
         boru.Reposition(0, 620, rnd, onceki);
         Dogrula(Math.Abs(boru.GapTop - onceki) <= 170, "Fark 170 pikseli aşmamalı");
-        Dogrula(boru.GapTop >= 60 && boru.GapTop + Pipe.GapHeight <= 620 - 60, "Boşluk kenar payı içinde kalmalı");
+        Dogrula(boru.GapTop >= 60 && boru.GapTop + boru.GapHeight <= 620 - 60, "Boşluk kenar payı içinde kalmalı");
     }
 });
 
@@ -153,6 +153,32 @@ Test("Zıplama, puan ve çarpma olayları tetiklenir", () =>
     for (int i = 0; i < 2000 && oyun.State == GameState.Playing; i++) oyun.Update();
     Dogrula(carpma == 1, "Crashed bir kez tetiklenmeli");
     Dogrula(puan == oyun.Score, "Scored sayısı skora eşit olmalı");
+});
+
+Test("Zorluk boşluğu, hızı ve rekoru değiştirir; oyun sırasında değiştirilemez", () =>
+{
+    string yol = Path.Combine(geciciKlasor, "zorluk.txt");
+    var depo = new HighScoreStore(yol);
+    depo.Save(Difficulty.Hard, 9);
+    var oyun = new GameManager(480, 620, depo, new Random(5));
+    Dogrula(oyun.Difficulty == Difficulty.Normal, "Varsayılan Orta olmalı");
+    Dogrula(oyun.SetDifficulty(Difficulty.Hard), "Hazır durumunda değişebilmeli");
+    Dogrula(oyun.HighScore == 9, "Zor rekoru yüklenmeli");
+    Dogrula(oyun.Pipes.All(p => p.GapHeight == Difficulty.Hard.GapHeight), "Boşluk Zor ayarında olmalı");
+    Dogrula(oyun.Speed == Difficulty.Hard.BaseSpeed, "Hız Zor ayarında olmalı");
+    oyun.Flap();
+    Dogrula(!oyun.SetDifficulty(Difficulty.Easy), "Oyun sırasında değişmemeli");
+});
+
+Test("Rekorlar zorluk başına ayrı saklanır, eski tek sayılı dosya Orta sayılır", () =>
+{
+    string yol = Path.Combine(geciciKlasor, "eski.txt");
+    File.WriteAllText(yol, "23");
+    var depo = new HighScoreStore(yol);
+    Dogrula(depo.Load(Difficulty.Normal) == 23, "Eski dosya Orta rekoru olmalı");
+    Dogrula(depo.Load(Difficulty.Easy) == 0, "Kolay rekoru 0 olmalı");
+    depo.Save(Difficulty.Easy, 40);
+    Dogrula(depo.Load(Difficulty.Normal) == 23 && depo.Load(Difficulty.Easy) == 40, "İki rekor birlikte korunmalı");
 });
 
 try { Directory.Delete(geciciKlasor, true); } catch (IOException) { }
