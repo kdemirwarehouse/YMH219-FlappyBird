@@ -38,6 +38,8 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
   - **Zorluk seçimi** (Hazır / Game Over ekranında 1-2-3): Kolay (geniş boşluk, yavaş), Orta, Zor (dar boşluk, hızlı, sık boru)
   - Her 5 puanda seviye atlanır ve oyun hızlanır
   - Oyun duraklatılabilir (P / Esc)
+  - **Animasyonlar:** kanat çırpma (yükselirken hızlı, düşerken yavaş), Hazır ekranında süzülme ve
+    üç katmanlı **paralaks arka plan** (bulutlar, şehir silüeti, tepeler farklı hızlarda kayar)
   - **Yeniden boyutlandırılabilir pencere ve tam ekran (F11):** oyun 480×680 mantıksal çözünürlükte hesaplanır,
     `Graphics.ScaleTransform` ile en-boy oranı korunarak pencereye sığdırılır (kenarlarda koyu şerit)
   - **Ses efektleri** (zıplama, puan, çarpma): harici dosya yoktur, tonlar açılışta bellekte WAV olarak üretilir; **M** ile sessiz mod
@@ -74,6 +76,7 @@ FlappyBird/
     ├── GameManager.cs    Oyun kuralları: skor, seviye, hız, çarpışma, durum geçişleri
     ├── Bird.cs           Kuş: konum, hız, yer çekimi, zıplama
     ├── Pipe.cs           Boru çifti: hareket, yeniden konumlanma, çarpışma
+    ├── Background.cs     Paralaks arka plan katmanları (bulut, şehir, tepe)
     ├── GameState.cs      Oyun durumları (enum)
     ├── Difficulty.cs     Zorluk seviyeleri: boşluk, hız, boru aralığı
     ├── SoundEffects.cs   Bellekte WAV üretimi ve ses efektleri (SoundPlayer)
@@ -113,4 +116,3 @@ boru yerleşimi, skor dosyası ses üretimi ve zorluk seviyeleri için 14 test i
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- Olası geliştirmeler: sprite animasyonları.

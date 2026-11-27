@@ -16,6 +16,10 @@ namespace FlappyBird.Game
         private readonly float startX;
         private readonly float startY;
 
+        // Animasyon durumu
+        private float wingPhase;     // Kanat çırpma döngüsünün açısı (radyan)
+        private float hoverPhase;    // Hazır ekranında süzülme hareketi
+
         public float X { get; private set; }
         public float Y { get; private set; }
         public float Velocity { get; private set; }
@@ -74,6 +78,24 @@ namespace FlappyBird.Game
             X = startX;
             Y = startY;
             Velocity = 0;
+            wingPhase = 0;
+            hoverPhase = 0;
+        }
+
+        /// <summary>
+        /// Her karede çağrılan animasyon adımı. Kanat, kuş yükselirken hızlı,
+        /// düşerken yavaş çırpar. <paramref name="hovering"/> true ise (Hazır ekranı)
+        /// kuş başlangıç yüksekliğinde hafifçe aşağı yukarı süzülür.
+        /// </summary>
+        public void Animate(bool hovering)
+        {
+            wingPhase += Velocity < 0 || hovering ? 0.45f : 0.18f;
+
+            if (hovering)
+            {
+                hoverPhase += 0.08f;
+                Y = startY + MathF.Sin(hoverPhase) * 6f;
+            }
         }
 
         /// <summary>Kuşu yukarı doğru sıçratır.</summary>
@@ -116,9 +138,14 @@ namespace FlappyBird.Game
             using (var outline = new Pen(Color.DarkGoldenrod, 2))
                 g.DrawEllipse(outline, 0, 0, Width, Height);
 
-            // Kanat
+            // Kanat: sinüs dalgasıyla yukarı-aşağı çırpar (3 kareli sprite yerine sürekli animasyon)
+            float flap = MathF.Sin(wingPhase);
+            float wingHeight = 6 + 6 * MathF.Abs(flap);
+            float wingY = Height / 2f - 2 - flap * 7f;
             using (var wing = new SolidBrush(Color.Orange))
-                g.FillEllipse(wing, 4, Height / 2f - 2, 16, 10);
+                g.FillEllipse(wing, 3, wingY, 18, wingHeight);
+            using (var wingEdge = new Pen(Color.DarkOrange, 1.5f))
+                g.DrawEllipse(wingEdge, 3, wingY, 18, wingHeight);
 
             // Göz
             g.FillEllipse(Brushes.White, Width - 16, 4, 11, 11);

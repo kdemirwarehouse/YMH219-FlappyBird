@@ -30,6 +30,7 @@ namespace FlappyBird
         private GameManager game = null!;
         private readonly SoundEffects sounds = new SoundEffects();
         private float groundOffset;   // Zeminin kayma animasyonu için
+        private Background background = null!;
         private readonly System.Diagnostics.Stopwatch clock = new();
         private double lastTime;
         private double accumulator;
@@ -56,6 +57,7 @@ namespace FlappyBird
             try
             {
                 game = new GameManager(LogicalWidth, LogicalHeight - GroundHeight);
+                background = new Background(LogicalWidth, LogicalHeight - GroundHeight);
                 game.StatusChanged += Game_StatusChanged;
                 game.Flapped += (_, _) => sounds.PlayFlap();
                 game.Scored += (_, _) => sounds.PlayPoint();
@@ -90,7 +92,11 @@ namespace FlappyBird
             {
                 game.Update();
                 if (game.State == GameState.Playing || game.State == GameState.Ready)
+                {
                     groundOffset = (groundOffset + game.Speed) % 40;
+                    background.Update(game.Speed);
+                    game.Bird.Animate(hovering: game.State == GameState.Ready);
+                }
 
                 accumulator -= StepSeconds;
                 steps++;
@@ -262,6 +268,7 @@ namespace FlappyBird
 
             using (var sky = new SolidBrush(SkyColor))
                 g.FillRectangle(sky, 0, 0, LogicalWidth, LogicalHeight);
+            background.Draw(g);
 
             foreach (Pipe pipe in game.Pipes)
                 pipe.Draw(g, game.PlayAreaHeight);
