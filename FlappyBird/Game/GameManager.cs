@@ -161,7 +161,7 @@ namespace FlappyBird.Game
         private void CheckCollisions()
         {
             bool hitGround = Bird.Y + Bird.Height >= PlayAreaHeight;
-            bool hitPipe = pipes.Any(p => p.CollidesWith(Bird.Bounds, PlayAreaHeight));
+            bool hitPipe = pipes.Any(p => p.CollidesWith(Bird, PlayAreaHeight));
 
             if (hitGround || hitPipe)
                 EndGame();

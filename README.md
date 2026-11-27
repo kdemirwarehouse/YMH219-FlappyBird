@@ -28,6 +28,8 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 - Kuş klavye ile yukarı zıplar, yer çekimiyle aşağı iner
 - Üç boru çifti sağdan sola akar; ekran dışına çıkan boru rastgele bir yükseklikle sağda yeniden konumlanır
 - Boruya, zemine çarpınca oyun durur ve **Game Over** ekranı gösterilir
+- **Hassas çarpışma:** kuşun gövdesi elips olarak modellenir, boruların geniş ağız kısımları da hesaba katılır
+  (önce hızlı dikdörtgen ön kontrolü, ardından elips–dikdörtgen testi)
 - Her geçilen boru skoru 1 artırır
 - **Yeniden Başlat** butonu (ayrıca Enter / R tuşu)
 - Üst bilgi çubuğunda skor, en yüksek skor, seviye ve hız
@@ -93,7 +95,6 @@ dotnet run --project FlappyBird
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- Çarpışma kontrolü dikdörtgen (AABB) tabanlıdır; kuşun köşelerinde birkaç piksellik tolerans olabilir.
 - Ses efekti yoktur; grafikler GDI+ ile çizilen basit şekillerden oluşur (harici görsel dosya kullanılmaz).
 - Pencere boyutu sabittir; yeniden boyutlandırma / tam ekran desteği yoktur.
 - Olası geliştirmeler: ses efektleri, zorluk seçimi (kolay/orta/zor), sprite animasyonları.

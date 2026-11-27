@@ -23,11 +23,43 @@ namespace FlappyBird.Game
         public int Height { get; } = 28;
 
         /// <summary>
-        /// Çarpışma kontrolünde kullanılan dikdörtgen.
-        /// Kenarlardan biraz küçültülerek oyuncuya karşı daha adil hale getirildi.
+        /// Kuşu kaba olarak çevreleyen dikdörtgen (ön kontrol için).
         /// </summary>
         public Rectangle Bounds =>
-            new Rectangle((int)X + 4, (int)Y + 4, Width - 8, Height - 8);
+            new Rectangle((int)X, (int)Y, Width, Height);
+
+        /// <summary>Kuşun gövdesini temsil eden elipsin merkezi ve yarıçapları.</summary>
+        public float CenterX => X + Width / 2f;
+        public float CenterY => Y + Height / 2f;
+        public float RadiusX => Width / 2f - 1f;
+        public float RadiusY => Height / 2f - 1f;
+
+        /// <summary>
+        /// Kuşun elips şeklindeki gövdesi verilen dikdörtgene değiyor mu?
+        /// Dikdörtgen (AABB) yerine elips kullanıldığı için köşelerdeki boşluk
+        /// artık çarpışma sayılmaz. Hesap: koordinatlar yarıçaplara bölünerek elips
+        /// birim çembere dönüştürülür, sonra çember-dikdörtgen testi yapılır.
+        /// </summary>
+        public bool Intersects(RectangleF rect)
+        {
+            if (rect.Width <= 0 || rect.Height <= 0)
+                return false;
+
+            // Dikdörtgen üzerinde elips merkezine en yakın nokta
+            float nearestX = Math.Clamp(CenterX, rect.Left, rect.Right);
+            float nearestY = Math.Clamp(CenterY, rect.Top, rect.Bottom);
+
+            float dx = (nearestX - CenterX) / RadiusX;
+            float dy = (nearestY - CenterY) / RadiusY;
+            return dx * dx + dy * dy <= 1f;
+        }
+
+        /// <summary>Test ve özel durumlar için kuşu doğrudan konumlandırır.</summary>
+        public void SetPosition(float x, float y)
+        {
+            X = x;
+            Y = y;
+        }
 
         public Bird(float startX, float startY)
         {

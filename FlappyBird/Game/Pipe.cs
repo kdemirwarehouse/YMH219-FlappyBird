@@ -73,6 +73,38 @@ namespace FlappyBird.Game
                    target.IntersectsWith(BottomRect(playAreaHeight));
         }
 
+        /// <summary>
+        /// Kuşun elips gövdesi bu boru çiftine (ağız kısımları dahil) çarpıyor mu?
+        /// Önce hızlı dikdörtgen kontrolü yapılır, kesişme varsa hassas elips testine geçilir.
+        /// </summary>
+        public bool CollidesWith(Bird bird, int playAreaHeight)
+        {
+            foreach (RectangleF part in CollisionParts(playAreaHeight))
+            {
+                if (bird.Bounds.IntersectsWith(Rectangle.Ceiling(part)) && bird.Intersects(part))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Çizilen şekille birebir aynı çarpışma parçaları: iki gövde + iki geniş ağız.</summary>
+        private IEnumerable<RectangleF> CollisionParts(int playAreaHeight)
+        {
+            Rectangle top = TopRect;
+            Rectangle bottom = BottomRect(playAreaHeight);
+
+            if (top.Height > 0)
+            {
+                yield return top;
+                yield return new RectangleF(top.X - 5, top.Bottom - CapHeight, top.Width + 10, CapHeight);
+            }
+            if (bottom.Height > 0)
+            {
+                yield return bottom;
+                yield return new RectangleF(bottom.X - 5, bottom.Y, bottom.Width + 10, CapHeight);
+            }
+        }
+
         public void Draw(Graphics g, int playAreaHeight)
         {
             DrawPipePart(g, TopRect, capAtBottom: true);
