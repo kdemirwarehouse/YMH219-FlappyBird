@@ -38,6 +38,8 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
   - **Zorluk seçimi** (Hazır / Game Over ekranında 1-2-3): Kolay (geniş boşluk, yavaş), Orta, Zor (dar boşluk, hızlı, sık boru)
   - Her 5 puanda seviye atlanır ve oyun hızlanır
   - Oyun duraklatılabilir (P / Esc)
+  - **Yeniden boyutlandırılabilir pencere ve tam ekran (F11):** oyun 480×680 mantıksal çözünürlükte hesaplanır,
+    `Graphics.ScaleTransform` ile en-boy oranı korunarak pencereye sığdırılır (kenarlarda koyu şerit)
   - **Ses efektleri** (zıplama, puan, çarpma): harici dosya yoktur, tonlar açılışta bellekte WAV olarak üretilir; **M** ile sessiz mod
 
 ## Kontroller
@@ -49,6 +51,7 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 | Enter / R | Game Over sonrası yeniden başlat |
 | 1 / 2 / 3 | Zorluk: Kolay / Orta / Zor (Hazır veya Game Over ekranında) |
 | M | Sesi aç / kapat |
+| F11 | Tam ekran / pencere |
 
 ## Kullanılan Teknolojiler
 
@@ -110,5 +113,4 @@ boru yerleşimi, skor dosyası ses üretimi ve zorluk seviyeleri için 14 test i
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- Pencere boyutu sabittir; yeniden boyutlandırma / tam ekran desteği yoktur.
 - Olası geliştirmeler: sprite animasyonları.

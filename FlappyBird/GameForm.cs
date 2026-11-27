@@ -12,6 +12,16 @@ namespace FlappyBird
     {
         private const int GroundHeight = 60;
 
+        // Oyun her zaman bu mantıksal çözünürlükte hesaplanır ve çizilir;
+        // pencere büyüyünce/küçülünce görüntü en-boy oranı korunarak ölçeklenir.
+        public const int LogicalWidth = 480;
+        public const int LogicalHeight = 680;
+
+        private float viewScale = 1f;
+        private PointF viewOffset;
+        private FormWindowState windowStateBeforeFullScreen;
+        private bool fullScreen;
+
         // Sabit adımlı döngü: oyun mantığı her zaman saniyede 60 adım ilerler.
         // Timer geç tetiklense bile geçen gerçek süre kadar adım çalıştırılır.
         private const double StepSeconds = 1.0 / 60.0;
@@ -28,9 +38,13 @@ namespace FlappyBird
         private readonly Font infoFont = new Font("Segoe UI", 12F, FontStyle.Bold);
         private readonly Font bigScoreFont = new Font("Segoe UI", 36F, FontStyle.Bold);
 
+        private static readonly Color SkyColor = Color.FromArgb(112, 197, 206);
+
         public GameForm()
         {
             InitializeComponent();
+            gamePanel.Resize += GamePanel_Resize;
+            UpdateViewTransform();
         }
 
         // ---------------------------------------------------------------
@@ -41,8 +55,7 @@ namespace FlappyBird
         {
             try
             {
-                int playAreaHeight = gamePanel.ClientSize.Height - GroundHeight;
-                game = new GameManager(gamePanel.ClientSize.Width, playAreaHeight);
+                game = new GameManager(LogicalWidth, LogicalHeight - GroundHeight);
                 game.StatusChanged += Game_StatusChanged;
                 game.Flapped += (_, _) => sounds.PlayFlap();
                 game.Scored += (_, _) => sounds.PlayPoint();
@@ -123,6 +136,10 @@ namespace FlappyBird
                     game.SetDifficulty(Difficulty.Hard);
                     break;
 
+                case Keys.F11:
+                    ToggleFullScreen();
+                    break;
+
                 case Keys.M:
                     sounds.Muted = !sounds.Muted;
                     UpdateStatusLabels();
@@ -175,7 +192,55 @@ namespace FlappyBird
             if (visible)
             {
                 btnRestart.Text = "Yeniden Başlat";
-                btnRestart.Left = (gamePanel.ClientSize.Width - btnRestart.Width) / 2;
+                PositionRestartButton();
+            }
+        }
+
+        // ---------------------------------------------------------------
+        // Ölçekleme ve tam ekran
+        // ---------------------------------------------------------------
+
+        /// <summary>Paneldeki mantıksal oyun alanının ölçeğini ve ortalama kaymasını hesaplar.</summary>
+        private void UpdateViewTransform()
+        {
+            Size client = gamePanel.ClientSize;
+            if (client.Width <= 0 || client.Height <= 0) return;
+
+            viewScale = Math.Min((float)client.Width / LogicalWidth, (float)client.Height / LogicalHeight);
+            viewOffset = new PointF((client.Width - LogicalWidth * viewScale) / 2f,
+                                    (client.Height - LogicalHeight * viewScale) / 2f);
+        }
+
+        /// <summary>Yeniden Başlat butonunu ölçeklenmiş oyun alanında doğru yere taşır.</summary>
+        private void PositionRestartButton()
+        {
+            const int logicalTop = 400;
+            btnRestart.Left = (int)(viewOffset.X + LogicalWidth * viewScale / 2f - btnRestart.Width / 2f);
+            btnRestart.Top = (int)(viewOffset.Y + logicalTop * viewScale);
+        }
+
+        private void GamePanel_Resize(object? sender, EventArgs e)
+        {
+            UpdateViewTransform();
+            PositionRestartButton();
+            gamePanel.Invalidate();
+        }
+
+        /// <summary>F11: kenarlıksız tam ekran ile normal pencere arasında geçiş yapar.</summary>
+        private void ToggleFullScreen()
+        {
+            fullScreen = !fullScreen;
+            if (fullScreen)
+            {
+                windowStateBeforeFullScreen = WindowState;
+                FormBorderStyle = FormBorderStyle.None;
+                WindowState = FormWindowState.Normal;   // Görev çubuğunun da kapanması için önce Normal
+                WindowState = FormWindowState.Maximized;
+            }
+            else
+            {
+                FormBorderStyle = FormBorderStyle.Sizable;
+                WindowState = windowStateBeforeFullScreen;
             }
         }
 
@@ -190,6 +255,14 @@ namespace FlappyBird
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
+            // Mantıksal 480x680 alanı panele ölçekle; kalan kenarlar koyu renkte kalır
+            g.TranslateTransform(viewOffset.X, viewOffset.Y);
+            g.ScaleTransform(viewScale, viewScale);
+            g.SetClip(new Rectangle(0, 0, LogicalWidth, LogicalHeight));
+
+            using (var sky = new SolidBrush(SkyColor))
+                g.FillRectangle(sky, 0, 0, LogicalWidth, LogicalHeight);
+
             foreach (Pipe pipe in game.Pipes)
                 pipe.Draw(g, game.PlayAreaHeight);
 
@@ -199,11 +272,11 @@ namespace FlappyBird
             switch (game.State)
             {
                 case GameState.Ready:
-                    DrawCenteredText(g, "FLAPPY BIRD", titleFont, Color.White, 170);
-                    DrawCenteredText(g, "Başlamak için BOŞLUK / ↑", infoFont, Color.White, 240);
-                    DrawCenteredText(g, "Duraklat: P   •   Yeniden: Enter", infoFont, Color.White, 270);
-                    DrawCenteredText(g, "Ses aç/kapat: M", infoFont, Color.White, 300);
-                    DrawDifficultyChooser(g, 350);
+                    DrawCenteredText(g, "FLAPPY BIRD", titleFont, Color.White, 110);
+                    DrawCenteredText(g, "Başlamak için BOŞLUK / ↑", infoFont, Color.White, 180);
+                    DrawCenteredText(g, "Duraklat: P   •   Yeniden: Enter", infoFont, Color.White, 210);
+                    DrawCenteredText(g, "Ses: M   •   Tam ekran: F11", infoFont, Color.White, 240);
+                    DrawDifficultyChooser(g, 380);
                     break;
 
                 case GameState.Playing:
@@ -225,7 +298,7 @@ namespace FlappyBird
         private void DrawGround(Graphics g)
         {
             int top = game.PlayAreaHeight;
-            int width = gamePanel.ClientSize.Width;
+            int width = LogicalWidth;
 
             using var dirt = new SolidBrush(Color.FromArgb(222, 216, 149));
             using var grass = new SolidBrush(Color.FromArgb(115, 191, 46));
@@ -242,7 +315,7 @@ namespace FlappyBird
 
         private void DrawGameOver(Graphics g)
         {
-            int width = gamePanel.ClientSize.Width;
+            int width = LogicalWidth;
             var box = new Rectangle(width / 2 - 160, 170, 320, 210);
 
             using (var shade = new SolidBrush(Color.FromArgb(170, 0, 0, 0)))
@@ -267,7 +340,7 @@ namespace FlappyBird
 
             int boxWidth = 90, gap = 10;
             int total = Difficulty.All.Count * boxWidth + (Difficulty.All.Count - 1) * gap;
-            int x = (gamePanel.ClientSize.Width - total) / 2;
+            int x = (LogicalWidth - total) / 2;
 
             using var normal = new SolidBrush(Color.FromArgb(120, 0, 0, 0));
             using var selected = new SolidBrush(Color.FromArgb(230, 255, 140, 0));
@@ -285,7 +358,7 @@ namespace FlappyBird
         private void DrawCenteredText(Graphics g, string text, Font font, Color color, int y)
         {
             SizeF size = g.MeasureString(text, font);
-            float x = (gamePanel.ClientSize.Width - size.Width) / 2;
+            float x = (LogicalWidth - size.Width) / 2;
 
             // Okunabilirlik için hafif gölge
             using (var shadow = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
