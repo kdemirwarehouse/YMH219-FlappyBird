@@ -36,6 +36,11 @@ namespace FlappyBird.Game
         /// <summary>Skor, seviye veya durum değiştiğinde forma haber verir.</summary>
         public event EventHandler? StatusChanged;
 
+        /// <summary>Ses efektleri için: kuş zıpladı, puan alındı, çarpışma oldu.</summary>
+        public event EventHandler? Flapped;
+        public event EventHandler? Scored;
+        public event EventHandler? Crashed;
+
         public GameManager(int width, int playAreaHeight)
             : this(width, playAreaHeight, new HighScoreStore(), new Random()) { }
 
@@ -90,10 +95,12 @@ namespace FlappyBird.Game
                 case GameState.Ready:
                     State = GameState.Playing;
                     Bird.Flap();
+                    Flapped?.Invoke(this, EventArgs.Empty);
                     OnStatusChanged();
                     break;
                 case GameState.Playing:
                     Bird.Flap();
+                    Flapped?.Invoke(this, EventArgs.Empty);
                     break;
                 // Paused ve GameOver durumunda zıplama yok
             }
@@ -160,6 +167,7 @@ namespace FlappyBird.Game
             if (Level > oldLevel)
                 Speed = Math.Min(BaseSpeed + (Level - 1) * SpeedStep, MaxSpeed);
 
+            Scored?.Invoke(this, EventArgs.Empty);
             OnStatusChanged();
         }
 
@@ -176,6 +184,7 @@ namespace FlappyBird.Game
         private void EndGame()
         {
             State = GameState.GameOver;
+            Crashed?.Invoke(this, EventArgs.Empty);
 
             if (Score > HighScore)
             {

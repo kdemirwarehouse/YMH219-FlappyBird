@@ -37,6 +37,7 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
   - En yüksek skor dosyada saklanır (`%LOCALAPPDATA%\YMH219-FlappyBird\highscore.txt`)
   - Her 5 puanda seviye atlanır ve oyun hızlanır
   - Oyun duraklatılabilir (P / Esc)
+  - **Ses efektleri** (zıplama, puan, çarpma): harici dosya yoktur, tonlar açılışta bellekte WAV olarak üretilir; **M** ile sessiz mod
 
 ## Kontroller
 
@@ -45,6 +46,7 @@ ve oyun durumunun nesne tabanlı bir yapıyla yönetilmesini göstermek amacıyl
 | Boşluk / ↑ / W | Zıpla (Hazır ekranında oyunu başlatır) |
 | P / Esc | Duraklat / Devam et |
 | Enter / R | Game Over sonrası yeniden başlat |
+| M | Sesi aç / kapat |
 
 ## Kullanılan Teknolojiler
 
@@ -68,6 +70,7 @@ FlappyBird/
     ├── Bird.cs           Kuş: konum, hız, yer çekimi, zıplama
     ├── Pipe.cs           Boru çifti: hareket, yeniden konumlanma, çarpışma
     ├── GameState.cs      Oyun durumları (enum)
+    ├── SoundEffects.cs   Bellekte WAV üretimi ve ses efektleri (SoundPlayer)
     └── HighScoreStore.cs En yüksek skoru dosyaya yazma / okuma
 tests/
 └── FlappyBird.Tests/     Konsol tabanlı birim testleri
@@ -98,12 +101,11 @@ dotnet run --project FlappyBird
 dotnet run --project tests/FlappyBird.Tests
 ```
 Harici test çatısı gerektirmeyen konsol test çalıştırıcısı; fizik, durum geçişleri, elips çarpışma,
-boru yerleşimi ve skor dosyası için 10 test içerir.
+boru yerleşimi, skor dosyası ve ses üretimi için 12 test içerir.
 
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- Ses efekti yoktur; grafikler GDI+ ile çizilen basit şekillerden oluşur (harici görsel dosya kullanılmaz).
 - Pencere boyutu sabittir; yeniden boyutlandırma / tam ekran desteği yoktur.
 - Olası geliştirmeler: ses efektleri, zorluk seçimi (kolay/orta/zor), sprite animasyonları.

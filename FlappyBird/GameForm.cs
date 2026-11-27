@@ -18,6 +18,7 @@ namespace FlappyBird
         private const int MaxStepsPerTick = 5;   // Uzun donmalarda "ışınlanmayı" sınırlar
 
         private GameManager game = null!;
+        private readonly SoundEffects sounds = new SoundEffects();
         private float groundOffset;   // Zeminin kayma animasyonu için
         private readonly System.Diagnostics.Stopwatch clock = new();
         private double lastTime;
@@ -43,6 +44,9 @@ namespace FlappyBird
                 int playAreaHeight = gamePanel.ClientSize.Height - GroundHeight;
                 game = new GameManager(gamePanel.ClientSize.Width, playAreaHeight);
                 game.StatusChanged += Game_StatusChanged;
+                game.Flapped += (_, _) => sounds.PlayFlap();
+                game.Scored += (_, _) => sounds.PlayPoint();
+                game.Crashed += (_, _) => sounds.PlayHit();
 
                 UpdateStatusLabels();
                 UpdateRestartButton();
@@ -106,6 +110,11 @@ namespace FlappyBird
                     game.TogglePause();
                     break;
 
+                case Keys.M:
+                    sounds.Muted = !sounds.Muted;
+                    UpdateStatusLabels();
+                    break;
+
                 default:
                     return;
             }
@@ -143,7 +152,7 @@ namespace FlappyBird
             lblScore.Text = $"Skor: {game.Score}";
             lblHighScore.Text = $"En Yüksek: {game.HighScore}";
             lblLevel.Text = $"Seviye: {game.Level}";
-            lblSpeed.Text = $"Hız: {game.Speed:0.0}";
+            lblSpeed.Text = $"Hız: {game.Speed:0.0}" + (sounds.Muted ? " (sessiz)" : "");
         }
 
         private void UpdateRestartButton()
@@ -180,6 +189,7 @@ namespace FlappyBird
                     DrawCenteredText(g, "FLAPPY BIRD", titleFont, Color.White, 170);
                     DrawCenteredText(g, "Başlamak için BOŞLUK / ↑", infoFont, Color.White, 240);
                     DrawCenteredText(g, "Duraklat: P   •   Yeniden: Enter", infoFont, Color.White, 270);
+                    DrawCenteredText(g, "Ses aç/kapat: M", infoFont, Color.White, 300);
                     break;
 
                 case GameState.Playing:
@@ -253,6 +263,7 @@ namespace FlappyBird
             titleFont.Dispose();
             infoFont.Dispose();
             bigScoreFont.Dispose();
+            sounds.Dispose();
             base.OnFormClosed(e);
         }
     }

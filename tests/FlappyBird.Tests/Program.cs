@@ -131,6 +131,30 @@ Test("Geçersiz oyun alanı boyutu reddedilir", () =>
     Dogrula(hata, "ArgumentException beklenirdi");
 });
 
+Test("Üretilen WAV başlığı geçerli ve boyutu doğru", () =>
+{
+    short[] ornekler = SoundEffects.Tone(440, 0.1, 0.5);
+    byte[] wav = SoundEffects.ToWav(ornekler);
+    Dogrula(System.Text.Encoding.ASCII.GetString(wav, 0, 4) == "RIFF", "RIFF başlığı yok");
+    Dogrula(System.Text.Encoding.ASCII.GetString(wav, 8, 4) == "WAVE", "WAVE başlığı yok");
+    Dogrula(wav.Length == 44 + ornekler.Length * 2, "Dosya boyutu hatalı");
+    Dogrula(ornekler.Max() > 0 && ornekler.Min() < 0, "Dalga sessiz olmamalı");
+});
+
+Test("Zıplama, puan ve çarpma olayları tetiklenir", () =>
+{
+    var oyun = YeniOyun();
+    int ziplama = 0, puan = 0, carpma = 0;
+    oyun.Flapped += (_, _) => ziplama++;
+    oyun.Scored += (_, _) => puan++;
+    oyun.Crashed += (_, _) => carpma++;
+    oyun.Flap();
+    Dogrula(ziplama == 1, "Flapped bir kez tetiklenmeli");
+    for (int i = 0; i < 2000 && oyun.State == GameState.Playing; i++) oyun.Update();
+    Dogrula(carpma == 1, "Crashed bir kez tetiklenmeli");
+    Dogrula(puan == oyun.Score, "Scored sayısı skora eşit olmalı");
+});
+
 try { Directory.Delete(geciciKlasor, true); } catch (IOException) { }
 
 Console.WriteLine();
