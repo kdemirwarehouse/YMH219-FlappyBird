@@ -131,10 +131,3 @@ Harici test çatısı gerektirmeyen konsol test çalıştırıcısı; fizik, dur
 boru yerleşimi, skor dosyası ses üretimi, zorluk seviyeleri ve demo modu için 15 test içerir.
 
 **Gereksinim:** Windows ve [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-
-## Bilinen Sınırlamalar / Geliştirme Notları
-
-- Masaüstü sürümünde `SoundPlayer` aynı anda tek ses çalar; peş peşe gelen efektte yeni ses öncekini keser
-  (web sürümünde Web Audio API kullanıldığı için sesler üst üste çalabilir).
-- Web sürümünde rekorlar tarayıcının `localStorage` alanında tutulur; masaüstü rekorlarıyla ortak değildir.
-
